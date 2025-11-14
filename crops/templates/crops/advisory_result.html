@@ -1,0 +1,113 @@
+
+{% extends "base.html" %}
+{% block content %}
+
+<style>
+    /* Back button at top-left */
+    body {
+        background-color: #FAF8F0;
+        /* font-family: "Segoe UI", sans-serif; */
+        /* margin: 0; */
+        /* padding: 0; */
+    }
+
+    .back-btn {
+        position: fixed;
+        top: 90px;
+        left: 20px;
+        z-index: 1000;
+        display: inline-block;
+        width: 40px;
+        height: 40px;
+        cursor: pointer;
+        transition: transform 0.2s;
+    }
+
+    .back-btn img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+    }
+
+    .back-btn:hover {
+        transform: scale(1.1);
+    }
+
+    .crop-card:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15); 
+       }
+
+    .btn:hover{
+        transform: scale(1.05);
+    }
+
+    @media(max-width: 600px) {
+        .back-btn {
+            width: 35px;
+            height: 35px;
+            top: 15px;
+            left: 15px;
+        }
+    }
+</style>
+
+<a href="{% url 'crops:get_recommendation' %}" class="back-btn">
+    <img src="/static/images/arrow-big-left.png" alt="Go Back">
+</a>
+<div style="max-width:900px; margin:40px auto; font-family:'Segoe UI',sans-serif;">
+    <h2 style="color:#1b5e20;">🌿 Advisory Result</h2>
+
+    {% if messages %}
+    <div style="max-width:700px; margin:20px auto;">
+        {% for message in messages %}
+        <div style="background:#e8f5e9; color:#2e7d32; padding:10px 16px; border-radius:6px; margin-bottom:10px;">
+            {{ message }}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if advisory %}
+    <div
+        style="background:white; padding:20px; border-radius:10px; box-shadow:0 2px 6px rgba(0,0,0,0.1); margin-bottom:20px;">
+        <p><strong>👨‍🌾 Farmer:</strong> {{ advisory.farmer.full_name }}</p>
+        <p><strong>🌤️ Season:</strong> {{ advisory.season|default:"Not filled" }}</p>
+        <p><strong>🌧️ Rainfall:</strong> {{ advisory.rainfall|default:"Not filled" }}</p>
+        <p><strong>📋 Recommendation Summary:</strong> {{ advisory.recommendation_text }}</p>
+        <p><strong>🕒 Date:</strong> {{ advisory.created_at|date:"d M Y, H:i" }}</p>
+    </div>
+
+    {% if crops %}
+    <h3>🌱 Recommended Crops:</h3>
+    <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(250px, 1fr)); gap:20px;">
+        {% for crop in crops %}
+        <div class="crop-card" style="background:white; padding:15px; border-radius:10px; box-shadow:0 2px 6px rgba(0,0,0,0.1);
+                   transition:transform 0.3s ease, box-shadow 0.3s ease;">
+            <h4>🌿 {{ crop.name }}</h4>
+            <p><strong>🧱 Ideal Soil:</strong> {{ crop.ideal_soil }}</p>
+            <p><strong>💧 Ideal Rainfall:</strong> {{ crop.ideal_rainfall }}</p>
+            <p><strong>☀️ Season:</strong> {{ crop.season }}</p>
+            <p><strong>🌾 Fertilizer:</strong> {{ crop.fertilizer_recommendation }}</p>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div style="margin-top:30px;">
+        <a href="{% url 'crops:advisory_pdf' %}" class="btn"
+            style="background:#1565c0; color:white; padding:10px 16px; border-radius:6px; text-decoration:none;">📄
+            Get PDF</a>
+        <a href="{% url 'crops:advisory_email' %}" class="btn"
+            style="background:#2e7d32; color:white; padding:10px 16px; border-radius:6px; text-decoration:none; margin-left:10px;">📧
+            Get Email</a>
+    </div>
+    
+    {% else %}
+    <p>No crops found matching the given conditions.</p>
+    {% endif %}
+
+    {% else %}
+    <p>No advisory generated yet.</p>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,264 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+    body {
+        background-color: #FAF8F0;
+        font-family: "Segoe UI", sans-serif;
+        margin: 0;
+        padding: 0;
+    }
+
+    .records-page {
+        max-width: 1100px;
+        margin: 40px auto;
+        padding: 0 1.5rem;
+    }
+
+    .records-page h1 {
+        color: #1b5e20;
+        margin-bottom: 30px;
+        font-size: 2rem;
+        text-align: center;
+    }
+
+    /* Summary row */
+    .summary-row {
+        display: flex;
+        gap: 20px;
+        margin-bottom: 35px;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .summary-box {
+        flex: 1;
+        min-width: 180px;
+        padding: 25px 20px;
+        border-radius: 15px;
+        box-shadow: 0 6px 15px rgba(0, 0, 0, 0.1);
+        text-align: center;
+        color: white;
+        font-weight: bold;
+        transition: transform 0.3s, box-shadow 0.3s;
+    }
+
+    .summary-box h3 {
+        margin: 0;
+        font-size: 18px;
+    }
+
+    .summary-box p {
+        margin: 10px 0 0;
+        font-size: 17px;
+    }
+
+    .summary-box:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+    }
+
+    /* Gradient backgrounds */
+    .summary-box:nth-child(1) {
+        background: linear-gradient(135deg, #66bb6a, #43a047);
+    }
+
+    .summary-box:nth-child(2) {
+        background: linear-gradient(135deg, #ffa726, #fb8c00);
+    }
+
+    .summary-box:nth-child(3) {
+        background: linear-gradient(135deg, #29b6f6, #0288d1);
+    }
+
+    .summary-box:nth-child(4) {
+        background: linear-gradient(135deg, #ef5350, #c62828);
+    }
+
+    /* Records layout */
+    .records-layout {
+        display: flex;
+        gap: 25px;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .record-card {
+        flex: 1;
+        min-width: 380px;
+        max-width: 500px;
+        background: #fff;
+        padding: 30px 25px;
+        border-radius: 15px;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+        transition: transform 0.3s, box-shadow 0.3s;
+    }
+
+    .record-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 12px 25px rgba(0, 0, 0, 0.12);
+    }
+
+    .record-card h2 {
+        color: #1b5e20;
+        margin-bottom: 20px;
+        font-size: 1.4rem;
+        text-align: center;
+    }
+
+    .record-card p {
+        margin: 12px 0;
+        font-size: 15.5px;
+        color: #333;
+        display: flex;
+        align-items: center;
+    }
+
+    .record-card p strong {
+        margin-right: 5px;
+    }
+
+    /* Buttons */
+    .btn-container {
+        text-align: center;
+        margin-top: 20px;
+    }
+
+    .update-btn,
+    .btn {
+        display: inline-block;
+        background: #2e7d32;
+        color: white;
+        padding: 12px 24px;
+        border-radius: 10px;
+        text-decoration: none;
+        margin: 5px;
+        font-weight: 600;
+        transition: background 0.3s ease, transform 0.3s;
+    }
+
+    .update-btn:hover,
+    .btn:hover {
+        background: #1b5e20;
+        transform: translateY(-3px);
+    }
+
+    /* Form styling */
+    form select {
+        padding: 6px 10px;
+        border-radius: 6px;
+        border: 1px solid #ccc;
+        font-size: 15px;
+        background-color: white;
+    }
+
+    form label {
+        font-weight: 600;
+        margin-right: 8px;
+    }
+
+    @media(max-width: 768px) {
+
+        .summary-row,
+        .records-layout {
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .record-card,
+        .summary-box {
+            max-width: 90%;
+        }
+    }
+</style>
+
+<div class="records-page">
+    <!-- <h1>Farmer Records</h1> -->
+
+    <h1 style="display: flex; justify-content: center; align-items: center; gap: 10px; position: relative;">
+        Farmer Records
+        <a href="{% url 'records:compare_farmers' %}" style="position: absolute; right: 0; background-color: #2e7d32; color: white; padding: 8px 16px; 
+                  border-radius: 8px; text-decoration: none; font-size: 0.95rem; transition: 0.3s;">
+            ⚖️ Compare Yields
+        </a>
+    </h1>
+
+
+    <!-- Season Filter -->
+    <form method="GET" style="margin-bottom: 25px; text-align:center;">
+        <label for="season">Select Season: </label>
+        <select name="season" id="season" onchange="this.form.submit()">
+            {% for s in seasons %}
+            {% if s == selected_season %}
+            <option value="{{ s }}" selected>{{ s }}</option>
+            {% else %}
+            <option value="{{ s }}">{{ s }}</option>
+            {% endif %}
+            {% endfor %}
+        </select>
+    </form>
+
+
+
+    <!-- Summary row -->
+    <div class="summary-row">
+        <div class="summary-box">
+            <h3>🌾 Total Yield</h3>
+            <p>{{ total_yield|default:"0" }} tons</p>
+        </div>
+        <div class="summary-box">
+            <h3>📅 Total Crops</h3>
+            <p>{{ total_crops|default:"0" }}</p>
+        </div>
+        <div class="summary-box">
+            <h3>🌱 Avg Soil pH</h3>
+            <p>{{ avg_ph|default:"0" }}</p>
+        </div>
+        <div class="summary-box">
+            <h3>💰 Total Profit</h3>
+            <p>{{ total_profit|default:"0" }}</p>
+        </div>
+    </div>
+
+    <!-- Combined Records -->
+    <div class="records-layout">
+        {% for record in records %}
+        <div class="record-card">
+            <h2>Crop Record - {{ record.season }} {{ record.year }}</h2>
+            <p><strong>🌾 Crop:</strong> {{ record.crop.name|default:"Not filled" }}</p>
+            <p><strong>📈 Yield per Acre(in quintals/acre):</strong> {{ record.yield_per_acre|default:"Not filled" }}</p>
+            <p><strong>🧪 Fertilizer Used(in kg/acre):</strong> {{ record.fertilizer_used|default:"Not filled" }}</p>
+            <p><strong>💧 Water Used(in liters/acre/day):</strong> {{ record.water_used|default:"Not filled" }}</p>
+            <p><strong>💰 Profit(in Rs per acre):</strong> {{ record.profit|default:"Not filled" }}</p>
+            <div class="btn-container">
+                <a href="{% url 'records:update_crop_record' record.id %}" class="update-btn">Edit</a>
+            </div>
+        </div>
+        {% endfor %}
+    
+        {% for soil in soils %}
+        <div class="record-card">
+            <h2>Soil Data - {{ soil.season }} {{ soil.year }}</h2>
+            <p><strong>🌱 pH:</strong> {{ soil.ph|default:"Not filled" }}</p>
+            <p><strong>💧 Nitrogen:</strong> {{ soil.nitrogen|default:"Not filled" }}</p>
+            <p><strong>🌾 Phosphorus:</strong> {{ soil.phosphorus|default:"Not filled" }}</p>
+            <p><strong>🌿 Potassium:</strong> {{ soil.potassium|default:"Not filled" }}</p>
+            <p><strong>🍂 Organic Carbon:</strong> {{ soil.organic_carbon|default:"Not filled" }}</p>
+            <div class="btn-container">
+                <a href="{% url 'records:update_soil_data' soil.id %}" class="update-btn">Edit</a>
+            </div>
+        </div>
+        {% endfor %}
+    
+        {% if records|length == 0 and soils|length == 0 %}
+        <p style="text-align:center;">No records found for {{ selected_season }} season.</p>
+        {% endif %}
+    </div>
+
+
+    <!-- Add New Buttons -->
+    <div class="btn-container">
+        <a href="{% url 'records:add_crop_record' %}" class="btn">Add New Crop Record</a>
+        <a href="{% url 'records:add_soil_data' %}" class="btn">Add New Soil Data</a>
+    </div>
+</div>
+{% endblock %}

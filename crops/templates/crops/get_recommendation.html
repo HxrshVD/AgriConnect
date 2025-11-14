@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        body {
+            background-color: #FAF8F0;
+            font-family: "Segoe UI", sans-serif;
+            /* margin: 0; */
+            /* padding: 0; */
+        }
+        .form-row{
+            display: flex;
+            gap: 40px;
+            margin-bottom: 10px;
+            justify-content: center;
+            align-items: center;
+        }
+    </style>
+</head>
+<body>
+    <div
+        style="max-width:800px; margin:50px auto; font-family:'Segoe UI',sans-serif; background:#f9fdf9; padding:30px; border-radius:12px; box-shadow:0 4px 10px rgba(0,0,0,0.05);">
+    
+        ```
+        <!-- Page Header -->
+        <div style="text-align:center; margin-bottom:30px; margin-top: -45px;">
+            <h1 style="color:#1b5e20; font-size:2rem; margin-bottom:10px;">🌾 AgriSmart Advisory System</h1>
+            <p style="color:#4e342e; font-size:1.1rem;">Empowering Farmers with Data-Driven Crop Recommendations</p>
+            <hr style="margin:20px auto; width:60%; border:1px solid #c8e6c9;">
+        </div>
+    
+        <!-- Section Title -->
+        <h2 style="color:#2e7d32; text-align:center; margin-bottom:25px;">🌱 Get Personalized Crop Recommendation</h2>
+        <p style="text-align:center; color:#555; margin-bottom:30px;">
+            Fill in the details below to receive tailored crop suggestions based on your soil type, rainfall, and season.
+        </p>
+    
+        <!-- Form Card -->
+        <form method="POST"
+            style="background:white; ">
+            {% csrf_token %}
+            <div class="form-row">
+                <div class="form-group"> <label for="id_soil_type">🌱 Soil Type</label> {{ form.soil_type }} </div>
+                <div class="form-group"> <label for="id_rainfall">💧 Rainfall</label> {{ form.rainfall }} </div>
+                <div class="form-group"> <label for="id_season">☀️ Season</label> {{ form.season }} </div>
+            </div>
+    
+            <div style="text-align:center; margin-top:20px; display:flex; justify-content:center; gap:15px;">
+                <!-- Main Recommendation Button -->
+                <button type="submit" name="action" value="recommend"
+                    style="background:#2e7d32; color:white; font-size:1rem; padding:10px 20px; border:none; border-radius:6px; cursor:pointer; transition:background 0.3s;">
+                    🚜 Get Recommendation
+                </button>
+            
+                <!-- Alternative Sustainable Crop Button -->
+                <button type="submit" name="action" value="sustainable"
+                    style="background:#ffb01e; color:white; font-size:1rem; padding:10px 20px; border:none; border-radius:6px; cursor:pointer; transition:background 0.3s;">
+                    🌿 Sustainable Crops
+                </button>
+            </div>
+        </form>
+    </div>
+</body>
+</html>
+{% endblock %}

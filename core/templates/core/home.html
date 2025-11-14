@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgriConnect - Empowering Farmers</title>
+    <style>
+        /* Reset */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f7f9f7;
+            color: #333;
+        }
+
+        /* 
+        /* Navbar */
+        .navbar {
+            position: sticky;
+            top: 0;
+            width: 100%;
+            z-index: 50;
+            border-bottom: 1px solid var(--border, #ccc);
+            /* fallback color */
+            background-color: rgba(var(--background-rgb, 255, 255, 255), 0.95);
+            backdrop-filter: blur(10px);
+        }
+
+        @supports (backdrop-filter: blur(0)) {
+            .navbar {
+                background-color: rgba(var(--background-rgb, 255, 255, 255), 0.6);
+            }
+        }
+
+        /* Container */
+        .navbar .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 0rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            height: 4rem;
+            /* same as h-16 */
+        }
+
+        /* Logo */
+        .navbar .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1.25rem;
+            /* text-xl */
+            font-weight: bold;
+            color: var(--foreground, #1a1c1a);
+            text-decoration: none;
+            transition: opacity 0.2s;
+        }
+
+        .navbar .logo:hover {
+            opacity: 0.8;
+        }
+
+        /* Desktop nav links */
+        .navbar ul {
+            list-style: none;
+            display: flex;
+            gap: 1.5rem;
+            /* gap-6 */
+            /* margin: 0; */
+            align-items: center;
+        }
+
+        .navbar ul li a {
+            text-decoration: none;
+            font-weight: 500;
+            color: rgba(var(--foreground-rgb, 26, 28, 26), 0.7);
+            font-size: 0.875rem;
+            /* text-sm */
+            transition: color 0.2s;
+
+            line-height: 1.5rem;
+        }
+
+        .navbar ul li a:hover {
+            color: var(--primary, #2d572c);
+        }
+
+        .navbar ul li a.active {
+            color: var(--primary, #2d572c);
+        }
+
+        .btn {
+            display: inline-block;
+            background: #318131;
+            color: white !important;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: bold;
+            transition: 0.3s;
+
+
+        }
+
+        .btn:hover {
+            background: #47873e;
+        }
+
+        /* Outline Button */
+        .btn-outline {
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+            border: 2px solid white;
+        }
+
+        .btn-outline:hover {
+            background: white;
+            color: #2d572c;
+        }
+
+        /* Mobile Menu */
+        .mobile-menu {
+            display: none;
+            flex-direction: column;
+            gap: 1rem;
+            padding: 1rem 2rem;
+            transition: all 0.3s ease;
+        }
+
+        .mobile-btn {
+            display: none;
+            font-size: 1.8rem;
+            cursor: pointer;
+        }
+
+        /* Hero Section */
+        /* Hero Section */
+        .hero {
+            position: relative;
+            height: 620px;
+            /* same as h-[600px] */
+            display: flex;
+            align-items: center;
+            justify-content: left;
+            text-align: center;
+            color: white;
+            overflow: hidden;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+
+        .hero::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            left: 0;
+            /* inset-0 */
+            background: linear-gradient(to right,
+                    rgba(0, 0, 0, 0.7),
+                    /* from-black/70 */
+                    rgba(0, 0, 0, 0.5),
+                    /* via-black/50 */
+                    rgba(0, 0, 0, 0)
+                    /* to-transparent */
+                );
+            z-index: 1;
+        }
+
+
+        /* Hero content */
+        .hero-content {
+            position: relative;
+            text-align: left;
+            z-index: 2;
+            max-width: 700px;
+            /* padding: 0 1rem; */
+            padding-left: 1rem;
+            /* px-4 */
+            padding-right: 1rem;
+        }
+
+        /* Hero heading */
+        .hero h1 {
+            font-size: 3.6rem;
+            /* approx text-5xl */
+            margin-bottom: 1.5rem;
+            line-height: 1.2;
+            font-weight: bold;
+        }
+
+        /* Hero paragraph */
+        .hero p {
+            font-size: 1.4rem;
+            /* approx text-xl */
+            margin-bottom: 2rem;
+            opacity: 0.9;
+        }
+
+        /* Buttons container */
+        .hero-buttons {
+            display: flex;
+            justify-content: left;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+
+        /* Primary button */
+        .hero-buttons .btn {
+            font-size: 1.125rem;
+            /* text-lg */
+            padding: 0.75rem 2rem;
+            background-color: #2d572c;
+            /* example primary color */
+            color: white;
+            border: none;
+            border-radius: 0.375rem;
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+
+        .hero-buttons .btn:hover {
+            opacity: 0.9;
+        }
+
+        /* Outline button */
+        .hero-buttons .btn-outline {
+            font-size: 1.125rem;
+            padding: 0.75rem 2rem;
+            background-color: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 1px solid white;
+            border-radius: 0.375rem;
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+
+        .hero-buttons .btn-outline:hover {
+            background-color: white;
+            color: #2d572c !important;
+            /* primary color on hover */
+        }
+
+
+        /* Features */
+        .features {
+            padding: 5rem 2rem;
+            text-align: center;
+        }
+
+        .features h2 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            color: #2d572c;
+        }
+
+        .features p {
+            font-size: 1.1rem;
+            margin-bottom: 3rem;
+            color: #555;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 2rem;
+        }
+
+        .feature-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            transition: 0.3s;
+            text-align: center;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .feature-card img {
+            width: 50px;
+            margin-bottom: 1rem;
+        }
+
+        .icons {
+            color: #318131;
+        }
+
+        /* CTA Section */
+        .cta {
+            padding: 5rem 2rem;
+            background: linear-gradient(90deg, #2d572c, #4caf50);
+            color: white;
+            text-align: center;
+        }
+
+        .cta h2 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .cta p {
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
+            opacity: 0.9;
+        }
+
+        /* Footer */
+        footer {
+            padding: 2rem;
+            text-align: center;
+            border-top: 1px solid #ccc;
+            font-size: 0.9rem;
+            color: #555;
+        }
+
+
+        .weather-link {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            border: 1px solid black;
+            /* black border */
+            border-radius: 50%;
+            /* fully rounded */
+            width: 35px;
+            /* control size */
+            height: 35px;
+            background-color: white;
+            /* optional: gives clean contrast */
+            transition: background 0.3s ease, transform 0.2s ease;
+        }
+
+        .weather-link:hover {
+            background-color: #f0f0f0;
+            transform: scale(1.05);
+        }
+
+        .weather-icon {
+            width: 22px;
+            height: 22px;
+            object-fit: contain;
+        }
+
+        .logo-group {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .navbar ul {
+                display: none;
+            }
+
+            .mobile-btn {
+                display: block;
+            }
+        }
+
+        .weather-link {
+            position: relative;
+            display: flex;
+            align-items: center;
+            /* vertically center icon */
+            justify-content: center;
+            /* horizontally center icon */
+            text-decoration: none;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            background-color: white;
+            border: 1px solid #ccc;
+            transition: background 0.3s ease, transform 0.2s ease;
+        }
+
+        .weather-link:hover {
+            background-color: #f0f0f0;
+            transform: scale(1.05);
+        }
+
+        .weather-icon {
+            width: 22px;
+            height: 22px;
+            object-fit: contain;
+        }
+
+
+        .weather-tooltip {
+            display: none;
+            position: absolute;
+            top: 120%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #ffffffcc;
+            padding: 10px;
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            /* cloud shape */
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            text-align: center;
+            z-index: 100;
+            width: 160px;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        /* small arrow under cloud */
+        .weather-tooltip::after {
+            content: "";
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-width: 10px 8px 0 8px;
+            border-style: solid;
+            border-color: #ffffffcc transparent transparent transparent;
+        }
+
+        .weather-link:hover .weather-tooltip {
+            display: block;
+            opacity: 1;
+        }
+    </style>
+    <script>
+        function toggleMenu() {
+            const menu = document.getElementById('mobile-menu');
+            menu.style.display = (menu.style.display === 'flex') ? 'none' : 'flex';
+        }
+    </script>
+</head>
+
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="logo-group">
+                <a href="{% url 'core:home' %}" class="logo">🌱 AgriConnect</a>
+                {% if user.is_authenticated %}
+                <a href="{% url 'accounts:weather' %}" class="weather-link">
+                    <img src="/static/images/weather.png" alt="weather" class="weather-icon">
+                    <div class="weather-tooltip">
+                        {% if weather %}
+                        <p><strong>{{ farmer.region|default:"your region" }}</strong></p>
+                        <img src="http://openweathermap.org/img/wn/{{ weather.icon }}@2x.png" alt="Weather Icon"
+                            width="50">
+                        <p>{{ weather.temp }}°C, {{ weather.description|title }}</p>
+                        {% else %}
+                        <p>Weather data unavailable</p>
+                        {% endif %}
+                    </div>
+                </a>
+                {% endif %}
+            </div>
+            <ul>
+                <li><a href="{% url 'core:about' %}">About</a></li>
+                <li><a href="{% url 'core:contact' %}">Contact</a></li>
+                <li><a href="{% url 'crops:get_recommendation' %}">Recommendations</a></li>
+                {% if user.is_authenticated %}
+                <li><a href="{% url 'crops:crop_list' %}">Crops</a></li>
+                {% endif %}
+
+                {% if user.is_authenticated %}
+                <!-- Show user icon if logged in -->
+                <li>
+                    <a href="{% url 'accounts:profile' %}">
+                        <img src="/static/images/circle-user-round.svg" alt="">
+                    </a>
+                </li>
+                {% else %}
+                <!-- Show login/signup if not logged in -->
+                <li><a href="{% url 'core:auth' %}" class="btn">Login / Signup</a></li>
+                {% endif %}
+            </ul>
+            <span class="mobile-btn" onclick="toggleMenu()">☰</span>
+        </div>
+        <div id="mobile-menu" class="mobile-menu">
+            <a href="{% url 'core:about' %}">About</a>
+            <a href="{% url 'core:contact' %}">Contact</a>
+            <a href="{% url 'core:farmer_profile' %}">Farmer Profile</a>
+            <!-- <a href="{% url 'core:auth' %}" class="btn">Login / Signup</a> -->
+            {% if user.is_authenticated %}
+            <a href="{% url 'accounts:profile' %}" class="btn">👤 Profile</a>
+            {% else %}
+            <a href="{% url 'core:auth' %}" class="btn">Login / Signup</a>
+            {% endif %}
+        </div>
+    </nav>
+
+
+    <!-- Hero Section -->
+    <section class="hero" style="background: url('/static/images/hero-farmland.jpg') center/cover no-repeat;">
+        <div class="hero-content">
+            <h1>Empowering Farmers, Growing Communities</h1>
+            <p>Join AgriConnect to access modern farming resources, connect with fellow farmers, and grow your
+                agricultural business.</p>
+            <div class="hero-buttons">
+                {% if user.is_authenticated %}
+                <a href="{% url 'records:crop_record_detail' %}" class="btn">Farm Records</a>
+                {% else %}
+                <a href="{% url 'core:auth' %}" class="btn">Get Started</a>
+                {% endif %}
+                <a href="{% url 'core:about' %}" class="btn btn-outline">Learn More</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="features">
+        <h2>Why Choose AgriConnect?</h2>
+        <p>Discover the tools and community support that will help your farm thrive</p>
+        <div class="feature-grid">
+            <div class="feature-card">
+                <img class="icons" src="/static/images/sprout.svg" alt="Smart Farming">
+                <h3>Smart Farming</h3>
+                <p>Connect with modern agricultural practices and grow sustainably</p>
+            </div>
+            <div class="feature-card">
+                <img class="icons" src="/static/images/users.svg" alt="Farmer Community">
+                <h3>Farmer Community</h3>
+                <p>Join a network of farmers sharing knowledge and resources</p>
+            </div>
+            <div class="feature-card">
+                <img class="icons" src="/static/images/trending-up.svg" alt="Market Access">
+                <h3>Market Access</h3>
+                <p>Direct access to markets and fair pricing for your produce</p>
+            </div>
+            <div class="feature-card">
+                <img class="icons" src="/static/images/shield.svg" alt="Secure Platform">
+                <h3>Secure Platform</h3>
+                <p>Your data and transactions are protected with enterprise-grade security</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="cta">
+        <h2>Ready to Transform Your Farm?</h2>
+        <p>Join thousands of farmers already using AgriConnect to grow their business</p>
+                {% if user.is_authenticated %}
+                <a href="{% url 'core:contact' %}" class="btn" style="background-color: #957350; padding: 1rem 2rem;">Join Now -
+                    It's Free</a>
+                {% else %}
+                <a href="{% url 'core:auth' %}" class="btn" style="background-color: #957350; padding: 1rem 2rem;">Join Now -
+                    It's Free</a>
+                {% endif %}
+        
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        &copy; 2025 AgriConnect. All rights reserved.
+    </footer>
+</body>
+
+</html>

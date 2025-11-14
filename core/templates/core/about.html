@@ -1,0 +1,202 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<style>
+    body {
+        background-color: #FAF8F0;
+        /* bg-background */
+        color: #1a1c1a;
+        /* text-foreground */
+        font-family: Arial, sans-serif;
+    }
+
+    .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 1rem 5.5rem;
+    }
+
+    h1 {
+        font-size: 3rem;
+        /* text-5xl */
+        font-weight: bold;
+        margin-bottom: 1.5rem;
+    }
+
+    p.lead {
+        font-size: 1.25rem;
+        /* text-xl */
+        color: #6b7280;
+        /* muted text */
+        margin-bottom: 3rem;
+    }
+
+    .prose p {
+        font-size: 1.125rem;
+        color: #4b5563;
+        /* text-foreground/80 */
+        line-height: 1.75;
+        margin-bottom: 1.5rem;
+    }
+
+    /* Cards */
+    .cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 2rem;
+        margin-bottom: 4rem;
+    }
+
+    .card:hover {
+        transition: all 0.3s ease-in-out;
+        transform: scale(1.05);
+    }
+
+    .card {
+        border: 1px solid #d1d5db;
+        /* border-gray-200 */
+        border-radius: 0.5rem;
+        padding: 2rem 1rem 1.5rem;
+        text-align: center;
+        background-color: white;
+    }
+
+    .card-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 4rem;
+        height: 4rem;
+        border-radius: 9999px;
+        background-color: #dcfce7;
+        /* bg-primary/10 */
+        margin-bottom: 1rem;
+    }
+
+    .card h3 {
+        font-size: 1.25rem;
+        font-weight: 600;
+        margin-bottom: 0.75rem;
+    }
+
+    .card p {
+        color: #6b7280;
+        font-size: 0.875rem;
+    }
+
+    /* What We Offer section */
+    .offer {
+        background-color: #e5e3dc;
+        /* muted */
+        border-radius: 0.5rem;
+        padding: 2rem;
+    }
+
+    .offer h2 {
+        font-size: 2rem;
+        font-weight: bold;
+        margin-bottom: 1rem;
+    }
+
+    .offer ul {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    .offer li {
+        display: flex;
+        align-items: flex-start;
+        gap: 1rem;
+        margin-bottom: 1rem;
+    }
+
+    .offer li span.dot {
+        color: #22c55e;
+        /* primary */
+        font-size: 1.5rem;
+        line-height: 1;
+    }
+
+    .offer li span.text {
+        font-size: 1rem;
+        color: #4b5563;
+    }
+
+    .offer li span.text strong {
+        color: #1a1c1a;
+    }
+</style>
+
+<div class="container">
+    <!-- Page Heading -->
+    <h1>About AgriConnect</h1>
+    <p class="lead">Bridging the gap between traditional farming and modern technology</p>
+
+    <!-- Description -->
+    <div class="prose">
+        <p>AgriConnect is a comprehensive platform designed to empower farmers with the tools, knowledge,
+            and connections they need to succeed in modern agriculture. We believe that every farmer deserves
+            access to resources that can help them grow sustainably and profitably.</p>
+
+        <p>Founded by farmers for farmers, we understand the unique challenges faced in agriculture today.
+            Our mission is to create a supportive ecosystem where farmers can learn, share, and prosper together.</p>
+    </div>
+
+    <!-- Cards Section -->
+    <div class="cards">
+        <div class="card">
+            <div class="card-icon">
+                <img src="/static/images/target.svg" alt="Mission" />
+            </div>
+            <h3>Our Mission</h3>
+            <p>To empower every farmer with technology and knowledge for sustainable, profitable agriculture</p>
+        </div>
+
+        <div class="card">
+            <div class="card-icon">
+                <img src="/static/images/heart.svg" alt="Values" />
+            </div>
+            <h3>Our Values</h3>
+            <p>Community, sustainability, innovation, and fair practices are at the core of everything we do</p>
+        </div>
+
+        <div class="card">
+            <div class="card-icon">
+                <img src="/static/images/leaf.svg" alt="Vision" />
+            </div>
+            <h3>Our Vision</h3>
+            <p>A world where every farmer has the tools to thrive and contribute to global food security</p>
+        </div>
+    </div>
+
+    <!-- What We Offer -->
+    <div class="offer">
+        <h2>What We Offer</h2>
+        <ul>
+            <li>
+                <span class="dot">•</span>
+                <span class="text"><strong>Knowledge Hub:</strong> Access to farming best practices, weather updates,
+                    and crop management tips</span>
+            </li>
+            <li>
+                <span class="dot">•</span>
+                <span class="text"><strong>Community Network:</strong> Connect with fellow farmers to share experiences
+                    and solutions</span>
+            </li>
+            <li>
+                <span class="dot">•</span>
+                <span class="text"><strong>Market Access:</strong> Direct connections to buyers and fair pricing for
+                    your produce</span>
+            </li>
+            <li>
+                <span class="dot">•</span>
+                <span class="text"><strong>Resource Management:</strong> Tools to track inventory, expenses, and
+                    optimize operations</span>
+            </li>
+        </ul>
+    </div>
+</div>
+
+{% endblock %}

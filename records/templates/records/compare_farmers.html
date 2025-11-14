@@ -1,0 +1,366 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="compare-container">
+    <h2>🌾 Compare Farmers' Performance</h2>
+
+    <!-- Filter Form -->
+    <form method="get" class="filter-form">
+        <div class="filter-row">
+            <label for="year">Year:</label>
+            <select name="year" id="year">
+                <option value="">-- Select Year --</option>
+                {% for y in years %}
+                <option value="{{ y }}" {% if y|stringformat:"s" == year %}selected{% endif %}>{{ y }}</option>
+                {% endfor %}
+            </select>
+
+            <label for="season">Season:</label>
+            <select name="season" id="season">
+                <option value="">-- Select Season --</option>
+                <option value="Rabi" {% if season == "Rabi" %}selected{% endif %}>Rabi</option>
+                <option value="Kharif" {% if season == "Kharif" %}selected{% endif %}>Kharif</option>
+                <option value="Zaid" {% if season == "Zaid" %}selected{% endif %}>Zaid</option>
+            </select>
+
+            <button type="submit" class="btn">Apply</button>
+        </div>
+
+        <!-- Farmer Selection -->
+        <div class="farmer-selection">
+            {% for farmer in farmers %}
+            <label class="farmer-option">
+                <input type="checkbox" name="farmers" value="{{ farmer.id }}"
+                {% if farmer.id|stringformat:"s" in selected_farmers %} checked {% endif %}>
+                {{ farmer.full_name }}
+            </label>
+            {% endfor %}
+        </div>
+
+        <button type="submit" class="compare-btn">Compare Selected Farmers</button>
+    </form>
+
+    <!-- Comparison Table -->
+    {% if comparison_data %}
+    <div class="results">
+        <h3>📈 Comparison Results {% if season and year %}for {{ season }} {{ year }}{% endif %}</h3>
+        
+        <!-- ====== Charts Section ====== -->
+        <div class="charts-section">
+            <canvas id="yieldChart"></canvas>
+            <canvas id="fertilizerChart"></canvas>
+            <canvas id="profitChart"></canvas>
+        </div>
+        
+        <!-- Chart.js CDN -->
+        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+        
+        <!-- Pass Django data to JavaScript safely -->
+        <script>
+            const data = {{ comparison_data| safe }};
+            const labels = data.map(item => item.farmer);
+
+            const colors = [
+                '#81C784', '#4DB6AC', '#64B5F6', '#FFD54F', '#E57373',
+                '#BA68C8', '#A1887F', '#90A4AE', '#DCE775', '#FF8A65'
+            ];
+
+            // Helper function to create chart + title below
+            function createChart(canvasId, label, field) {
+                const ctx = document.getElementById(canvasId);
+                new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: label,
+                            data: data.map(item => item[field]),
+                            backgroundColor: labels.map((_, i) => colors[i % colors.length]),
+                            borderColor: '#333',
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: { legend: { display: false } },
+                        scales: { y: { beginAtZero: true } }
+                    }
+                });
+
+                // Add chart title below the canvas
+                const title = document.createElement('div');
+                title.textContent = label;
+                title.style.textAlign = 'center';
+                title.style.marginTop = '6px';
+                title.style.fontWeight = '600';
+                title.style.color = '#2e7d32';
+                ctx.parentNode.appendChild(title);
+            }
+
+            // Create all charts
+            createChart('yieldChart', 'Yield (kg/acre)', 'yield');
+            createChart('fertilizerChart', 'Fertilizer Usage (kg/acre)', 'fertilizer');
+            createChart('profitChart', 'Profit (₹)', 'profit');
+        </script>
+
+        
+        <!-- ====== Chart Styling ====== -->
+        <style>
+            .charts-section {
+                display: flex;
+                justify-content: space-around;
+                flex-wrap: wrap;
+                gap: 15px;
+                margin-top: 20px;
+                margin-bottom: 20px;
+            }
+        
+            .charts-section canvas {
+                width: 30%;
+                max-width: 280px;
+                max-height: 200px;
+                background: #fafafa;
+                padding: 10px;
+                border-radius: 8px;
+                box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+            }
+        </style>
+
+        
+        <table>
+            <thead>
+                <tr>
+                    <th>Farmer</th>
+                    <th>Yield (kg/acre)</th>
+                    <th>Fertilizer (kg/acre)</th>
+                    <th>Water (liters/acre)</th>
+                    <th>Profit (₹)</th>
+                    <th>Fertilizer Efficiency</th>
+                    <th>Water Efficiency</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for data in comparison_data %}
+                <tr>
+                    <td>{{ data.farmer }}</td>
+                    <td>{{ data.yield }}</td>
+                    <td>{{ data.fertilizer }}</td>
+                    <td>{{ data.water }}</td>
+                    <td>{{ data.profit }}</td>
+                    <td>{{ data.efficiency }}</td>
+                    <td>{{ data.water_efficiency }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <!-- Insights Section -->
+        <div class="insight-section">
+            <button id="toggleInsights" class="toggle-btn">🔍 Show Insights & Observations</button>
+
+            <div id="insightContent" style="display:none;">
+                {% if insights %}
+                <div class="insight-box">
+                    <h4>📊 Insights & Observations</h4>
+                    <ul>
+                        {% for line in insights %}
+                        <li>{{ line }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+
+                {% if suggestion %}
+                <div class="suggestion-box">
+                    <h4>💡 Suggestions for Improvement</h4>
+                    <ul>
+                        {% for line in suggestion %}
+                        <li>{{ line }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Toggle Script -->
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const btn = document.getElementById("toggleInsights");
+        const content = document.getElementById("insightContent");
+
+        btn.addEventListener("click", function () {
+            if (content.style.display === "none") {
+                content.style.display = "block";
+                btn.textContent = "🙈 Hide Insights & Observations";
+            } else {
+                content.style.display = "none";
+                btn.textContent = "🔍 Show Insights & Observations";
+            }
+        });
+    });
+</script>
+
+<!-- Internal CSS -->
+<style>
+    .compare-container {
+        background: #fff;
+        border-radius: 10px;
+        padding: 25px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        margin: 30px auto;
+        margin-top: 45px;
+        max-width: 950px;
+    }
+    body{
+        background-color: #FAF8F0;
+        /* font-family: "Segoe UI", sans-serif; */
+        margin: 0;
+        padding: 0;
+    }
+
+    h2 {
+        text-align: center;
+        color: #2e7d32;
+        margin-bottom: 20px;
+        margin-top: -5px;
+    }
+
+    .filter-form {
+        background: #f5f5f5;
+        padding: 15px;
+        border-radius: 8px;
+        margin-bottom: 25px;
+    }
+
+    .filter-row {
+        display: flex;
+        justify-content: center;
+        gap: 10px;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+
+    .filter-row select,
+    .filter-row button {
+        padding: 7px 12px;
+        border-radius: 5px;
+        border: 1px solid #ccc;
+    }
+
+    .btn {
+        background-color: #2e7d32;
+        color: white;
+        border: none;
+        cursor: pointer;
+        transition: 0.3s;
+    }
+
+    .btn:hover {
+        background-color: #256428;
+    }
+
+    .farmer-selection {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        justify-content: center;
+        margin-top: 15px;
+    }
+
+    .farmer-option {
+        background: #e8f5e9;
+        padding: 8px 12px;
+        border-radius: 20px;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+
+    .farmer-option:hover {
+        background: #dcedc8;
+    }
+
+    .compare-btn {
+        display: block;
+        background-color: #1b5e20;
+        color: white;
+        border: none;
+        padding: 10px 18px;
+        margin: 20px auto;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: 0.3s;
+    }
+
+    .compare-btn:hover {
+        background-color: #145a1f;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 15px;
+        font-size: 0.95rem;
+    }
+
+    table th,
+    table td {
+        padding: 10px;
+        text-align: center;
+        border-bottom: 1px solid #ddd;
+    }
+
+    table th {
+        background-color: #2e7d32;
+        color: white;
+    }
+
+    table tr:hover {
+        background-color: #f1f8e9;
+    }
+
+    .insight-section {
+        background: #f9fff8;
+        border-left: 5px solid #2e7d32;
+        padding: 20px;
+        border-radius: 8px;
+        margin-top: 25px;
+    }
+
+    .toggle-btn {
+        background-color: #2e7d32;
+        color: white;
+        border: none;
+        padding: 8px 14px;
+        border-radius: 5px;
+        cursor: pointer;
+        margin-bottom: 12px;
+        transition: 0.3s;
+    }
+
+    .toggle-btn:hover {
+        background-color: #1b5e20;
+    }
+
+    .insight-section h4 {
+        color: #2e7d32;
+        margin-bottom: 10px;
+    }
+
+    .suggestion-box {
+        background: #e8f5e9;
+        padding: 12px 15px;
+        border-radius: 6px;
+        margin-top: 12px;
+        border-left: 4px solid #43a047;
+    }
+
+    .suggestion-box strong {
+        color: #1b5e20;
+    }
+</style>
+{% endblock %}

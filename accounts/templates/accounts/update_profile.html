@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+
+<style>
+    /* Back button at top-left */
+    body {
+        background-color: #FAF8F0;
+    }
+
+    .back-btn {
+        position: fixed;
+        top: 90px;
+        left: 20px;
+        z-index: 1000;
+        display: inline-block;
+        width: 40px;
+        height: 40px;
+        cursor: pointer;
+        transition: transform 0.2s;
+    }
+
+    .back-btn img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+    }
+
+    .back-btn:hover {
+        transform: scale(1.1);
+    }
+
+    .crop-card:hover {
+        transform: scale(1.05);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    .btn:hover {
+        transform: scale(1.05);
+    }
+
+    @media(max-width: 600px) {
+        .back-btn {
+            width: 35px;
+            height: 35px;
+            top: 15px;
+            left: 15px;
+        }
+    }
+</style>
+
+<a href="{% url 'accounts:profile' %}" class="back-btn">
+    <img src="/static/images/arrow-big-left.png" alt="Go Back">
+</a>
+
+<div style="max-width: 900px; margin: 40px auto; font-family: 'Segoe UI', sans-serif;">
+    <h1 style="text-align:center; color:#1b5e20;">Update Farmer Profile</h1>
+
+    <form method="POST" enctype="multipart/form-data" style="display:flex; gap:20px; margin-top:30px; flex-wrap:wrap;">
+        {% csrf_token %}
+
+        <!-- Left Card -->
+        <div
+            style="flex:1; min-width:280px; background:white; padding:20px; border-radius:10px; box-shadow:0 2px 6px rgba(0,0,0,0.1); text-align:center;">
+            {% if farmer.profile_image %}
+            <img src="{{ farmer.profile_image.url }}" alt="Profile Image"
+                style="width:120px; height:120px; border-radius:50%; object-fit:cover; margin-bottom:15px;">
+            {% else %}
+            <img src="/static/images/default_farmer.jpeg" alt="Default"
+                style="width:120px; height:120px; border-radius:50%; object-fit:cover; margin-bottom:15px;">
+            {% endif %}
+
+            <div style="margin-top:10px;">
+                <label style="display:block; font-weight:bold; color:#1b5e20; margin-bottom:5px;">Change Profile
+                    Image</label>
+                <input type="file" name="profile_image"
+                    style="width:100%; padding:6px; border:1px solid #ccc; border-radius:6px;">
+            </div>
+
+            <div style="margin-top:20px;">
+                <a href="{% url 'accounts:profile' %}"
+                    style="background:#757575; color:white; padding:8px 16px; border-radius:8px; text-decoration:none;">Cancel</a>
+            </div>
+        </div>
+
+        <!-- Right Card -->
+        <div style="flex:2; min-width:400px; display:flex; flex-direction:column; gap:15px;">
+
+            <div style="background:white; padding:20px; border-radius:10px; box-shadow:0 2px 6px rgba(0,0,0,0.1);">
+                <h3 style="color:#1b5e20;">Personal Information</h3>
+                <label style="font-weight:bold;">Full Name</label>
+                <input type="text" name="full_name" value="{{ farmer.full_name|default_if_none:'' }}"
+                    style="width:100%; padding:8px; margin-bottom:10px; border:1px solid #ccc; border-radius:6px;">
+
+                <label style="font-weight:bold;">Phone Number</label>
+                <input type="text" name="phone_number" value="{{ farmer.phone_number|default_if_none:'' }}"
+                    style="width:100%; padding:8px; margin-bottom:10px; border:1px solid #ccc; border-radius:6px;">
+
+                <label style="font-weight:bold;">Region</label>
+                <input type="text" name="region" value="{{ farmer.region|default_if_none:'' }}"
+                    style="width:100%; padding:8px; border:1px solid #ccc; border-radius:6px;">
+            </div>
+
+            <div style="background:white; padding:20px; border-radius:10px; box-shadow:0 2px 6px rgba(0,0,0,0.1);">
+                <h3 style="color:#1b5e20;">Farm Details</h3>
+                <label style="font-weight:bold;">Land Size (in acres)</label>
+                <input type="number" step="0.01" name="land_size" value="{{ farmer.land_size|default_if_none:'' }}"
+                    style="width:100%; padding:8px; margin-bottom:10px; border:1px solid #ccc; border-radius:6px;">
+
+                <label style="font-weight:bold;">Soil Type</label>
+                <input type="text" name="soil_type" value="{{ farmer.soil_type|default_if_none:'' }}"
+                    style="width:100%; padding:8px; margin-bottom:10px; border:1px solid #ccc; border-radius:6px;">
+
+                <label style="font-weight:bold;">Irrigation Type</label>
+                <input type="text" name="irrigation_type" value="{{ farmer.irrigation_type|default_if_none:'' }}"
+                    style="width:100%; padding:8px; border:1px solid #ccc; border-radius:6px;">
+            </div>
+
+            <button type="submit"
+                style="background:#2e7d32; color:white; padding:12px; border:none; border-radius:8px; font-size:16px; cursor:pointer;">Save
+                Changes</button>
+        </div>
+    </form>
+</div>
+{% endblock %}
